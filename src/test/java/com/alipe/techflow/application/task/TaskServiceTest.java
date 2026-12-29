@@ -7,9 +7,10 @@ import com.alipe.techflow.domain.model.Task;
 import com.alipe.techflow.domain.model.User;
 import com.alipe.techflow.domain.repository.ProjectRepository;
 import com.alipe.techflow.domain.repository.TaskRepository;
-import com.alipe.techflow.infrastructure.messaging.TaskEventPublisher;
+import com.alipe.techflow.infrastructure.messaging.TaskEvent;
 import com.alipe.techflow.infrastructure.security.CurrentUser;
 import org.junit.jupiter.api.Test;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
@@ -30,7 +31,7 @@ class TaskServiceTest {
     private final TaskRepository tasks = mock(TaskRepository.class);
     private final ProjectRepository projects = mock(ProjectRepository.class);
     private final CurrentUser currentUser = mock(CurrentUser.class);
-    private final TaskEventPublisher events = mock(TaskEventPublisher.class);
+    private final ApplicationEventPublisher events = mock(ApplicationEventPublisher.class);
     private final TaskService service = new TaskService(tasks, projects, currentUser, events);
 
     @Test
@@ -47,7 +48,7 @@ class TaskServiceTest {
 
         assertThat(response.title()).isEqualTo("Implementar login");
         assertThat(response.priority()).isEqualTo(Priority.HIGH);
-        verify(events).publish(any());
+        verify(events).publishEvent(any(TaskEvent.class));
     }
 
     @Test
