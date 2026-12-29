@@ -105,6 +105,9 @@ paths:
           schema: {type: integer, format: int64}
         - {$ref: '#/components/parameters/page'}
         - {$ref: '#/components/parameters/size'}
+        - {in: query, name: status, required: false, schema: {type: string, enum: [TODO, IN_PROGRESS, DONE, CANCELED]}}
+        - {in: query, name: priority, required: false, schema: {type: string, enum: [LOW, MEDIUM, HIGH, URGENT]}}
+        - {in: query, name: q, required: false, schema: {type: string}}
       responses:
         '200': {description: Página de tarefas}
   /api/v1/tasks/{taskId}:

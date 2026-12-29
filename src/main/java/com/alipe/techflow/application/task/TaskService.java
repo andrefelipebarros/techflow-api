@@ -1,6 +1,8 @@
 package com.alipe.techflow.application.task;
 
+import com.alipe.techflow.domain.model.Priority;
 import com.alipe.techflow.domain.model.Task;
+import com.alipe.techflow.domain.model.TaskStatus;
 import com.alipe.techflow.domain.repository.ProjectRepository;
 import com.alipe.techflow.domain.repository.TaskRepository;
 import com.alipe.techflow.infrastructure.messaging.TaskEvent;
@@ -39,10 +41,12 @@ public class TaskService {
     }
 
     @Transactional(readOnly = true)
-    public Page<TaskResponse> list(Long projectId, Pageable pageable) {
+    public Page<TaskResponse> list(Long projectId, TaskStatus status, Priority priority, String q,
+                                   Pageable pageable) {
         projects.findByIdAndOwnerId(projectId, currentUser.id())
                 .orElseThrow(() -> new NoSuchElementException("Projeto não encontrado"));
-        return tasks.findByProjectId(projectId, pageable).map(TaskResponse::from);
+        return tasks.findAll(TaskSpecifications.filter(projectId, status, priority, q), pageable)
+                .map(TaskResponse::from);
     }
 
     @Transactional(readOnly = true)

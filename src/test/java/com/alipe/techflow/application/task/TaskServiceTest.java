@@ -13,6 +13,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.data.jpa.domain.Specification;
 
 import java.util.List;
 import java.util.Optional;
@@ -20,6 +21,7 @@ import java.util.Optional;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
@@ -64,11 +66,11 @@ class TaskServiceTest {
         var pageable = PageRequest.of(0, 20);
         given(currentUser.id()).willReturn(1L);
         given(projects.findByIdAndOwnerId(10L, 1L)).willReturn(Optional.of(mock(Project.class)));
-        given(tasks.findByProjectId(10L, pageable)).willReturn(page);
+        given(tasks.findAll(any(Specification.class), eq(pageable))).willReturn(page);
 
-        var result = service.list(10L, pageable);
+        var result = service.list(10L, null, null, null, pageable);
 
         assertThat(result.getTotalElements()).isZero();
-        verify(tasks).findByProjectId(10L, pageable);
+        verify(tasks).findAll(any(Specification.class), eq(pageable));
     }
 }
