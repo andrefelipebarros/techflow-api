@@ -6,10 +6,10 @@ import com.alipe.techflow.domain.model.TaskStatus;
 import com.alipe.techflow.domain.repository.ProjectRepository;
 import com.alipe.techflow.domain.repository.TaskRepository;
 import com.alipe.techflow.infrastructure.messaging.TaskEvent;
-import com.alipe.techflow.infrastructure.messaging.TaskEventPublisher;
 import com.alipe.techflow.infrastructure.security.CurrentUser;
 import java.time.OffsetDateTime;
 import java.util.NoSuchElementException;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -20,10 +20,10 @@ public class TaskService {
     private final TaskRepository tasks;
     private final ProjectRepository projects;
     private final CurrentUser currentUser;
-    private final TaskEventPublisher events;
+    private final ApplicationEventPublisher events;
 
     public TaskService(TaskRepository tasks, ProjectRepository projects, CurrentUser currentUser,
-                       TaskEventPublisher events) {
+                       ApplicationEventPublisher events) {
         this.tasks = tasks;
         this.projects = projects;
         this.currentUser = currentUser;
@@ -36,7 +36,7 @@ public class TaskService {
                 .orElseThrow(() -> new NoSuchElementException("Projeto não encontrado"));
         var task = tasks.save(new Task(project, request.title().trim(), request.description(), request.priority(), request.dueDate()));
         var response = TaskResponse.from(task);
-        events.publish(new TaskEvent("TaskCreated", task.getId(), projectId, task.getTitle(), task.getStatus().name(), OffsetDateTime.now()));
+        events.publishEvent(new TaskEvent("TaskCreated", task.getId(), projectId, task.getTitle(), task.getStatus().name(), OffsetDateTime.now()));
         return response;
     }
 
@@ -67,7 +67,7 @@ public class TaskService {
         var task = ownedTask(taskId);
         task.changeStatus(request.status());
         var response = TaskResponse.from(task);
-        events.publish(new TaskEvent("TaskStatusChanged", task.getId(), task.getProject().getId(), task.getTitle(), task.getStatus().name(), OffsetDateTime.now()));
+        events.publishEvent(new TaskEvent("TaskStatusChanged", task.getId(), task.getProject().getId(), task.getTitle(), task.getStatus().name(), OffsetDateTime.now()));
         return response;
     }
 
