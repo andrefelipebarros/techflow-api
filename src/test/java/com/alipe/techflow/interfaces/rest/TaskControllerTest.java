@@ -14,9 +14,11 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.NoSuchElementException;
 
 import static org.mockito.BDDMockito.given;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -40,5 +42,36 @@ class TaskControllerTest {
                 .andExpect(jsonPath("$.id").value(1))
                 .andExpect(jsonPath("$.title").value("Implementar login"))
                 .andExpect(jsonPath("$.priority").value("HIGH"));
+    }
+
+    @Test
+    void shouldReturn404WhenTaskDoesNotExist() throws Exception {
+        given(taskService.findById(99L)).willThrow(new NoSuchElementException("Tarefa não encontrada"));
+
+        mvc.perform(get("/api/v1/tasks/99"))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.status").value(404));
+    }
+
+    @Test
+    void shouldReturn400ForInvalidEnum() throws Exception {
+        mvc.perform(put("/api/v1/tasks/1/status")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"status\":\"INVALID\"}"))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void shouldReturn400ForMalformedJson() throws Exception {
+        mvc.perform(put("/api/v1/tasks/1/status")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{"))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void shouldReturn400ForNonNumericId() throws Exception {
+        mvc.perform(get("/api/v1/tasks/abc"))
+                .andExpect(status().isBadRequest());
     }
 }
